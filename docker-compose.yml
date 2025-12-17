@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  sleep-predictor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sleep-stage-predictor
+    ports:
+      - "8501:8501"
+    volumes:
+      # Mount data directory (for dataset)
+      - ./data:/app/data
+      # Mount models directory (for trained models)
+      - ./models:/app/models
+      # Mount cache directory (for faster retraining)
+      - ./cache:/app/cache
+      # Mount config directory (for easy config changes)
+      - ./config:/app/config
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PYTHONPATH=/app
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    restart: unless-stopped
+    networks:
+      - sleep-network

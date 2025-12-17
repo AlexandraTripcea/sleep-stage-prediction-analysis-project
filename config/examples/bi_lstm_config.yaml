@@ -1,0 +1,101 @@
+# Training configuration for Sleep Stage Predictor
+
+# Dataset paths
+data:
+  root_path: "data"
+  labels_dir: "labels"
+  motion_dir: "motion"
+  heart_rate_dir: "heart_rate"
+  steps_dir: "steps"  # Not used in new approach
+
+# Model selection: lstm, transformer, bidirectional_lstm
+model:
+  architecture: "bidirectional_lstm"
+  save_dir: "models"
+  
+# Training parameters
+training:
+  lookback_window: 256           # REDUCED from 512 (half the sequence length!)
+  epochs: 50                     # Reduced from 50
+  batch_size: 16                 # Reduced from 64
+  test_size_subjects: 0.15
+  random_state: 42
+  
+  # Optimizer settings
+  learning_rate: 0.001           # Higher LR (was 0.0001)
+  weight_decay: 0.0001
+  betas: [0.9, 0.999]
+  
+  # Scheduler settings
+  warmup_percent: 0.15
+  use_warmup: true
+  
+# Model architectures (UPDATED INPUT SHAPE)
+architectures:
+  lstm:
+    layers: [128, 64, 32]
+    dropout: 0.3
+    dense_units: 64
+    dense_dropout: 0.2
+    
+  transformer:
+    embed_dim: 128
+    num_heads: 8
+    ff_dim: 256
+    num_blocks: 4
+    dropout: 0.1
+    max_seq_length: 1024      # Increased for 512s window
+    
+  bidirectional_lstm:
+    layers: [64]                # Single layer only! (was [128, 64])
+    dropout: 0.3
+    dense_units: 32             # Reduced from 128
+    dense_dropout: 0.2
+  
+  cnn_lstm:
+    conv_filters: [32, 64]      # CNN filters
+    conv_kernels: [3, 5]        # Kernel sizes
+    lstm_units: [128]           # LSTM hidden units
+    dropout: 0.3
+  
+  gru:
+    layers: [128, 64, 32]       # GRU layers (similar to LSTM)
+    dropout: 0.3
+    dense_units: 64
+
+# Loss function settings
+loss:
+  type: "focal"
+  focal_gamma: 2.0
+  use_class_weights: true
+
+# Feature engineering (NEW -  style)
+features:
+  # Rolling STD windows on normalized HR
+  hr_window_sizes: [30, 60, 120]  # seconds
+  
+  # Motion processing
+  motion_gravity_constant: 1.0
+  
+  # Normalization
+  normalization_epsilon: 1e-8
+  min_samples_for_std: 2
+  
+  # Features: motion_magnitude + HR_std_30 + HR_std_60 + HR_std_120
+  # Total: 4 features (not 7 like before!)
+  columns: ["motion_magnitude", "hr_std_30", "hr_std_60", "hr_std_120"]
+  normalize: false  # Already normalized per-subject
+  
+# Class mapping (3 CLASSES!)
+classes:
+  wake: 0
+  nrem: 1  # Merged light + deep
+  rem: 2
+  
+# PhysioNet stage mapping (merge into 3 classes)
+physionet_mapping:
+  "0": "wake"   
+  "2": "nrem"  
+  "3": "nrem" 
+  "4": "nrem" 
+  "5": "rem"   
