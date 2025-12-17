@@ -81,7 +81,7 @@ python train.py --config config/training_config.yaml
 
 ## ⚙️ Configuration
 
-Edit `config/lstm_config.yaml`:
+Edit `config/training_config.yaml` (this is the main config that will be used):
 
 ```yaml
 model:

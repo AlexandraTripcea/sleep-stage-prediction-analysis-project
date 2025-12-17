@@ -128,7 +128,7 @@ with st.sidebar:
                     predictor = SleepStagePredictor(model_dir="models")
                     predictor.load_model(
                         model_name=selected_model,
-                        config_path="config/bi_lstm_config.yaml"
+                        config_path="config/training_config.yaml"
                     )
 
                     st.session_state.predictor = predictor
