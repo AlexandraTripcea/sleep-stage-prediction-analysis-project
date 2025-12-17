@@ -156,6 +156,9 @@ Input shape: `(batch_size, 512, 4)`
 
 ---
 
+## 📦 Note
+app.py could be improved, it's not in the best state, but it serves as a good demo for the application
+
 ## 📦 Dependencies
 
 - PyTorch 2.1.0
